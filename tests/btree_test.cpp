@@ -66,13 +66,30 @@ TEST(BTreeTests, OverflownLeaf) {
   check(tree, {{{4}}, {{1, 2, 3}, {4, 5, 6}}});
 }
 
+TEST(BTreeTests, OverflownLeafEqualValues) {
+  ScopedOverride guard(Node::kMaxChildren, 2);
+
+  BPlusTree tree;
+  const vector<int> vals = {1, 1, 1, 1, 1};
+  for (int v : vals) {
+    tree.add(v);
+  }
+  check(tree, {{{1}}, {{1}, {1}}, {{1}, {1}, {1}, {1, 1}}});
+}
+
 TEST(BTreeTests, OverflownInternalNode) {
   ScopedOverride guard(Node::kMaxChildren, 2);
 
   BPlusTree tree;
-  const vector<int> vals = {1, 2, 3, 0, 4, 2, -1};
+  const vector<int> vals = {1, 2, 3, 0, 4, 2, -1, -2, -3, 2, 2};
   for (int v : vals) {
     tree.add(v);
   }
-  check(tree, {{{2}}, {{0}, {3}}, {{-1}, {0, 1}, {2, 2}, {3, 4}}});
+  check(tree,
+        {{{2, 2}},
+         {{-2, 0}, {2}, {3}},
+         {{-3}, {-2, -1}, {0, 1}, {2}, {2}, {2, 2}, {3, 4}}});
 }
+
+// TO-DO: add test to find all duplicates because they split between left and
+// right child

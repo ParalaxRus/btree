@@ -109,10 +109,10 @@ std::optional<Entry> Node::split() {
     return {};
   }
 
-  // Splits node in two. For the leaf we have to preserve all elements including
-  // center (split) element because of lookup however for the internal nodes we
-  // can eliminate this redundancy and move center element without preserving it
-  // in the node
+  // Splits node in two. For the leaf we have to preserve all values (aka keys)
+  // including center element because of lookup however for the internal
+  // nodes we can eliminate this redundancy and move center element without
+  // preserving it in the node
   const int centerIdx = this->_keys.size() / 2;
 
   // Right node
@@ -123,8 +123,9 @@ std::optional<Entry> Node::split() {
 
   vector<Node*> rightChildren = {};
   if (!this->leaf()) {
-    const int idx = this->childIndex(this->_keys[centerIdx + offset]);
-    rightChildren.assign(this->_children.begin() + idx, this->_children.end());
+    // Children are split relative to center element, right = [center + 1, end]
+    rightChildren.assign(this->_children.begin() + centerIdx + 1,
+                         this->_children.end());
   }
 
   auto* node =
@@ -138,9 +139,9 @@ std::optional<Entry> Node::split() {
 
   vector<Node*> leftChildren = {};
   if (!this->leaf()) {
-    const int idx = this->childIndex(this->_keys[centerIdx + offset - 1]);
+    // Children are split relative to center element, left = [0, center]
     leftChildren.assign(this->_children.begin(),
-                        this->_children.begin() + idx + 1);
+                        this->_children.begin() + centerIdx + 1);
   }
 
   // Current node = left node

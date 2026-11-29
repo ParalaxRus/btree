@@ -36,5 +36,5 @@ void BPlusTree::add(int val) {
 }
 
 bool BPlusTree::remove(int val) {
-  return this->remove(val);
+  return this->_root->remove(val);
 }

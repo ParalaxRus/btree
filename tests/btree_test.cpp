@@ -48,7 +48,7 @@ TEST(BTreeTests, TwoDuplicates) {
   check(tree, {{{1, 1}}});
 }
 
-TEST(BTreeTests, MaxCapacity) {
+TEST(BTreeTests, FullCapacityLeaf) {
   BPlusTree tree;
   const vector<int> vals = {1, 2, 3, 4, 5};
   for (int v : vals) {
@@ -57,7 +57,7 @@ TEST(BTreeTests, MaxCapacity) {
   check(tree, {{vals}});
 }
 
-TEST(BTreeTests, OverflownLeaf) {
+TEST(BTreeTests, OverflownLeafByOne) {
   BPlusTree tree;
   const vector<int> vals = {1, 2, 3, 4, 5, 6};
   for (int v : vals) {
@@ -66,7 +66,7 @@ TEST(BTreeTests, OverflownLeaf) {
   check(tree, {{{4}}, {{1, 2, 3}, {4, 5, 6}}});
 }
 
-TEST(BTreeTests, OverflownLeafEqualValues) {
+TEST(BTreeTests, OverflownWithDuplicates) {
   ScopedOverride guard(Node::kMaxChildren, 2);
 
   BPlusTree tree;
@@ -77,7 +77,7 @@ TEST(BTreeTests, OverflownLeafEqualValues) {
   check(tree, {{{1}}, {{1}, {1}}, {{1}, {1}, {1}, {1, 1}}});
 }
 
-TEST(BTreeTests, OverflownInternalNode) {
+TEST(BTreeTests, OverflownThreeLevels) {
   ScopedOverride guard(Node::kMaxChildren, 2);
 
   BPlusTree tree;
@@ -91,5 +91,24 @@ TEST(BTreeTests, OverflownInternalNode) {
          {{-3}, {-2, -1}, {0, 1}, {2}, {2}, {2, 2}, {3, 4}}});
 }
 
-// TO-DO: add test to find all duplicates because they split between left and
-// right child
+TEST(BTreeTests, RemoveNonExisting) {
+  ScopedOverride guard(Node::kMaxChildren, 2);
+
+  BPlusTree tree;
+  const vector<int> vals = {1, 2, 3};
+  for (int v : vals) {
+    tree.add(v);
+  }
+  EXPECT_FALSE(tree.remove(0));
+  check(tree, {{{2}}, {{1}, {2, 3}}});
+}
+
+TEST(BTreeTests, RemoveExistingWithoutShrinking) {
+  BPlusTree tree;
+  const vector<int> vals = {1, 2, 3, 4, 5};
+  for (int v : vals) {
+    tree.add(v);
+  }
+  EXPECT_TRUE(tree.remove(3));
+  check(tree, {{{1, 2, 4, 5}}});
+}

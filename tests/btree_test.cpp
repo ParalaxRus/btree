@@ -103,7 +103,17 @@ TEST(BTreeTests, RemoveNonExisting) {
   check(tree, {{{2}}, {{1}, {2, 3}}});
 }
 
-TEST(BTreeTests, RemoveExistingWithoutShrinking) {
+TEST(BTreeTests, RemoveFirstWithoutShrinking) {
+  BPlusTree tree;
+  const vector<int> vals = {1, 2, 3, 4, 5};
+  for (int v : vals) {
+    tree.add(v);
+  }
+  EXPECT_TRUE(tree.remove(1));
+  check(tree, {{{2, 3, 4, 5}}});
+}
+
+TEST(BTreeTests, RemoveMiddleWithoutShrinking) {
   BPlusTree tree;
   const vector<int> vals = {1, 2, 3, 4, 5};
   for (int v : vals) {
@@ -111,4 +121,14 @@ TEST(BTreeTests, RemoveExistingWithoutShrinking) {
   }
   EXPECT_TRUE(tree.remove(3));
   check(tree, {{{1, 2, 4, 5}}});
+}
+
+TEST(BTreeTests, RemoveLastWithoutShrinking) {
+  BPlusTree tree;
+  const vector<int> vals = {1, 2, 3, 4, 5};
+  for (int v : vals) {
+    tree.add(v);
+  }
+  EXPECT_TRUE(tree.remove(5));
+  check(tree, {{{1, 2, 3, 4}}});
 }
